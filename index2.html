@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 ภารกิจลับ ครบรอบ 2 เดือน 💖</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body {
+    background: linear-gradient(135deg, #bcefff, #fc89c2, #d896ff);
+    background-size: 200% 200%;
+    animation: bgshift 12s ease infinite;
+    color: #fff; min-height: 100vh; display: flex;
+    align-items: center; justify-content: center; padding: 20px; overflow-x: hidden;
+  }
+  @keyframes bgshift { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+  .box {
+    background: rgba(255, 208, 208, 0.08); backdrop-filter: blur(10px);
+    border: 2px solid #e94560; border-radius: 20px; padding: 30px;
+    max-width: 420px; width: 100%; text-align: center;
+    box-shadow: 0 0 40px rgba(233,69,96,0.4);
+    position: relative; overflow: hidden;
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 10px; color: #e94560; }
+  .hp { margin: 15px 0; font-size: 1.4rem; letter-spacing: 3px; }
+  .q { font-size: 1.1rem; margin: 20px 0; line-height: 1.6; }
+  p.sub { font-size: 0.95rem; opacity: 0.85; line-height: 1.6; margin-bottom: 18px; }
+  input {
+    width: 100%; padding: 14px; border-radius: 12px; border: none;
+    font-size: 1rem; text-align: center; margin-bottom: 12px;
+  }
+  button {
+    background: #e94560; color: #fff; border: none; padding: 14px 30px;
+    border-radius: 12px; font-size: 1rem; cursor: pointer;
+    width: 100%; font-weight: bold; transition: 0.2s;
+  }
+  button:hover { transform: scale(1.05); background: #ff5872; }
+  .stage { font-size: 0.9rem; opacity: 0.7; margin-bottom: 10px; }
+  .msg { margin-top: 12px; min-height: 22px; font-weight: bold; }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .choice-btn {
+    background: rgba(255,255,255,0.14); color: #fff; border: 2px solid rgba(255,255,255,0.3);
+    padding: 13px 16px; border-radius: 12px; font-size: 1rem; cursor: pointer;
+    width: 100%; font-weight: bold; transition: 0.15s; text-align: left;
+  }
+  .choice-btn:hover:not(:disabled) { background: rgba(255,255,255,0.28); transform: translateX(2px); }
+  .choice-btn:disabled { cursor: default; }
+  .choice-btn.correct { background: #3ec97b !important; border-color: #3ec97b !important; }
+  .choice-btn.incorrect { background: #e94560 !important; border-color: #e94560 !important; animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .final { font-size: 1.15rem; line-height: 1.8; }
+  .heart { font-size: 3rem; animation: beat 1s infinite; display: inline-block; }
+  @keyframes beat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.2);} }
+  .float {
+    position: fixed; top: -30px; font-size: 24px;
+    animation: fall linear forwards; pointer-events: none;
+    z-index: 3;
+  }
+  @keyframes fall { to { transform: translateY(105vh) rotate(360deg); opacity: 0; } }
+  .avatar { font-size: 2.6rem; margin-bottom: 6px; }
+
+  /* ---- Win screen ---- */
+  .win-box { max-width: 560px; }
+
+  .win-title {
+    animation: pop 0.6s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    60% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  .sparkle-wrap { position: relative; display: inline-block; }
+  .sparkle {
+    position: absolute; font-size: 1rem; animation: twinkle 1.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1) rotate(90deg); }
+  }
+
+  .typewriter {
+    overflow: hidden; white-space: normal; margin-top: 12px;
+  }
+
+  /* Photo wall: 7 polaroids */
+  .gallery {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    margin: 22px 0 6px; max-width: 480px;
+  }
+  .polaroid {
+    background: #fff; padding: 7px 7px 22px; width: 92px;
+    border-radius: 4px; box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    transform: rotate(var(--r)) scale(0) ;
+    opacity: 0;
+    animation: dealIn 0.5s ease forwards;
+    animation-delay: var(--d);
+    position: relative;
+  }
+  .polaroid:hover{ transform: rotate(0deg) scale(1.15) !important; z-index: 5; }
+  @keyframes dealIn {
+    0% { transform: rotate(var(--r)) scale(0) translateY(-40px); opacity: 0; }
+    70% { transform: rotate(var(--r)) scale(1.08) translateY(0); opacity: 1; }
+    100% { transform: rotate(var(--r)) scale(1) translateY(0); opacity: 1; }
+  }
+  .polaroid:nth-child(1){ --r:-9deg;  --d:0.05s; }
+  .polaroid:nth-child(2){ --r:6deg;   --d:0.15s; margin-top: 14px; }
+  .polaroid:nth-child(3){ --r:-4deg;  --d:0.25s; }
+  .polaroid:nth-child(4){ --r:8deg;   --d:0.35s; margin-top: -6px; }
+  .polaroid:nth-child(5){ --r:-6deg;  --d:0.45s; margin-top: 14px; }
+  .polaroid:nth-child(6){ --r:3deg;   --d:0.55s; }
+  .polaroid:nth-child(7){ --r:-2deg;  --d:0.65s; margin-top: 8px; }
+  .polaroid:nth-child(8){ --r:7deg;   --d:0.75s; margin-top: -4px; }
+
+  .photo-slot {
+    width: 100%; aspect-ratio: 1/1; border-radius: 2px;
+    background: repeating-linear-gradient(45deg,#eee,#eee 8px,#f7d9de 8px,#f7d9de 16px);
+    border: 2px dashed #e94560;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; color: #b23a52; text-align: center; padding: 4px;
+  }
+  /* วิธีใส่รูปจริง: แทนที่เนื้อหาใน .photo-slot ด้วย
+     <img src="รูปของคุณ.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:2px;"> */
+  .polaroid figcaption {
+    position: absolute; bottom: 5px; left: 0; right: 0;
+    text-align: center; font-size: 9px; color: #b23a52; font-weight: bold;
+  }
+
+  .controls-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; margin-top: 22px;
+  }
+  #musicBtn {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: #e94560; border: none; color: #fff; font-size: 20px;
+    cursor: pointer; box-shadow: 0 6px 16px rgba(233,69,96,0.5);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  #musicBtn.spinning { animation: spin 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .volume-row {
+    display: flex; align-items: center; gap: 8px; font-size: 0.85rem;
+  }
+  .volume-row input[type="range"] {
+    width: 90px; padding: 0; margin: 0; accent-color: #e94560;
+  }
+
+  #confettiCanvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 2;
+  }
+
+  .replay-btn {
+    margin-top: 18px; background: transparent; border: 2px solid #e94560;
+  }
+  .replay-btn:hover { background: #e94560; }
+
+  .polaroid { cursor: zoom-in; }
+
+  /* ---- Lightbox ---- */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(20, 10, 20, 0.88);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; padding: 20px; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .lightbox.open { opacity: 1; pointer-events: auto; }
+  .lightbox-content {
+    position: relative; max-width: 90vw; max-height: 85vh;
+    display: flex; flex-direction: column; align-items: center;
+    transform: scale(0.85); transition: transform 0.25s ease;
+  }
+  .lightbox.open .lightbox-content { transform: scale(1); }
+  .lightbox-content img {
+    max-width: 90vw; max-height: 72vh; border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6); background: #fff;
+    object-fit: contain;
+  }
+  .lightbox-caption {
+    margin-top: 12px; font-size: 1rem; font-weight: bold; color: #fff;
+  }
+  .lightbox-close {
+    position: absolute; top: -18px; right: -18px; width: 38px; height: 38px;
+    border-radius: 50%; background: #e94560; color: #fff; border: none;
+    font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .lightbox-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.15); border: none; color: #fff;
+    width: 42px; height: 42px; border-radius: 50%; font-size: 22px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox-nav:hover { background: rgba(255,255,255,0.3); }
+  .lightbox-prev { left: -50px; }
+  .lightbox-next { right: -50px; }
+  @media (max-width: 600px) {
+    .lightbox-prev { left: 6px; }
+    .lightbox-next { right: 6px; }
+    .lightbox-close { top: 6px; right: 6px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button class="lightbox-nav lightbox-prev" onclick="navLightbox(-1)">‹</button>
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <button class="lightbox-nav lightbox-next" onclick="navLightbox(1)">›</button>
+  </div>
+</div>
+<div class="box" id="app"></div>
+
+<script>
+  // ========= 👈 แก้ข้อมูลตรงนี้ได้เลย =========
+  const nickname = "Bambo"; // 👈 ชื่อเล่นแฟน
+  const startDate = "06052569"; // 👈 วันเริ่มคบ
+
+  // ด่านปริศนา (เพิ่ม/ลด/แก้ได้) — answer คือ index ของช้อยที่ถูก (เริ่มนับจาก 0)
+  const stages = [
+    {
+      q: "🎮 ด่าน 1: เราคบกันวันแรกวันที่เท่าไหร่?",
+      options: ["04", "05", "06", "07"], // 👈 แก้ตัวเลือกได้
+      answer: 2, // 👈 index ของคำตอบที่ถูก (นับจาก 0) เช่น "06" อยู่ index 2
+      wrong: "ลองใหม่นะ... จำวันนั้นไม่ได้เหรอ 😜"
+    },
+    {
+      q: "🕹️ ด่าน 2: เกมที่เราชอบเล่นด้วยกันชื่ออะไร?",
+      options: ["Minecraft", "Meccha", "FiveM", "PubG"], // 👈 แก้เป็นเกมของจริง
+      answer: 0, // 👈 index ของคำตอบที่ถูก
+      wrong: "ไม่ใช่นะ ลองคิดดีๆ 🎯"
+    },
+    {
+      q: "🏆 ด่าน 3: เราเจอกันที่ไหน?",
+      options: ["บ้านแดง", "บ้านแฮรี่", "บ้านปู", "เลเบลล่าง"], // 👈 แก้เป็นตัวเลือกจริง
+      answer: 0, // 👈 index ของคำตอบที่ถูก
+      wrong: "อื้ม... ที่นั่นไม่ใช่ ลองอีกที 💭"
+    }
+  ];
+
+  // ข้อความสุดท้ายเมื่อผ่านทุกด่าน 👈 เขียนจากใจเลย! ({name} จะถูกแทนด้วยชื่อที่กรอก)
+  const finalMsgTemplate = `สุขสันต์วันครบรอบ 2 เดือนนะ {name} 💖<br><br>
+    ขอบคุณที่เข้ามาเป็นผู้เล่นคนที่ 2 ในชีวิตของฉัน<br>
+    ต่อจากนี้เราจะผ่านทุกด่านไปด้วยกันนะ<br>
+    ขอโทษที่เอาแต่ใจ ชอบชวนทะเลาะ <br>
+    ไม่สนใจด้วยน๊า จะไม่ทำแย้วววว <br><br>
+    รักนะ ❤️`;
+
+  // รูปภาพในแกลเลอรี (8 รูป) 👈 ไฟล์รูปต้องชื่อ p1.png ถึง p8.png วางไว้โฟลเดอร์เดียวกับไฟล์นี้
+  const photos = [
+    { src: "p1.png", caption: "รูปล่าสุด" },
+    { src: "p2.png", caption: "รูปที่งอนแต่ก็ถ่าย" },
+    { src: "p3.png", caption: "เล่นวาดรูปด้วยกาน" },
+    { src: "p4.png", caption: "ฮันแน่ หล่อป่าว" },
+    { src: "p5.png", caption: "โรแมนติกสุดๆ" },
+    { src: "p6.png", caption: "รักนะจุ๊บๆ" },
+    { src: "p7.png", caption: "ไอเด็กนี้น่ารักที่สู๊ดด" },
+    { src: "p8.png", caption: "รักอ้วนน๊า" }
+  ];
+
+  // MUSIC: วางไฟล์ mp3 โฟลเดอร์เดียวกับไฟล์นี้ แล้วแก้ชื่อไฟล์ด้านล่าง
+  const musicSrc = "lovebam.mp3"; // 👈 แก้เป็นชื่อไฟล์เพลงของคุณ
+  const musicDefaultVolume = 0.35; // 👈 ความดังเริ่มต้น (0.0 - 1.0) เบาลงกว่าเดิม
+  // =========================================
+
+  let current = 0;
+  let playerName = nickname; // ค่าเริ่มต้น เผื่อไม่กรอกอะไรเลย
+  const app = document.getElementById("app");
+
+  function renderIntro() {
+    app.innerHTML = `
+      <div class="avatar">🕵️‍♀️</div>
+      <h1>ภารกิจลับ: ครบรอบ 2 เดือน</h1>
+      <p class="sub">
+        ก่อนเริ่มภารกิจ ขอลงทะเบียนผู้เล่นก่อนนะ<br>
+        กรอกชื่อของเธอ แล้วกด "เริ่มภารกิจ" ได้เลย 💌
+      </p>
+      <input id="playerNameInput" placeholder="ชื่อเล่นของเธอ..." autocomplete="off">
+      <button onclick="startGame()">เริ่มภารกิจ 🚀</button>
+    `;
+    const inp = document.getElementById("playerNameInput");
+    inp.focus();
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") startGame();
+    });
+  }
+
+  function startGame() {
+    const val = document.getElementById("playerNameInput").value.trim();
+    if (val) playerName = val;
+    current = 0;
+    render();
+  }
+
+  function render() {
+    if (current < stages.length) {
+      const s = stages[current];
+      const choiceButtons = s.options.map((opt, i) => `
+        <button class="choice-btn" data-idx="${i}" onclick="check(${i})">${opt}</button>
+      `).join("");
+      app.innerHTML = `
+        <div class="stage">ผู้เล่น: ${playerName} • ภารกิจลับ ${current+1}/${stages.length}</div>
+        <div class="hp">${"❤️".repeat(stages.length - current)}</div>
+        <h1>🔒 ปลดล็อกเซอร์ไพรส์</h1>
+        <div class="q">${s.q}</div>
+        <div class="choices">${choiceButtons}</div>
+        <div class="msg" id="msg"></div>
+      `;
+    } else {
+      win();
+    }
+  }
+
+  function check(chosenIdx) {
+    const s = stages[current];
+    const buttons = document.querySelectorAll(".choice-btn");
+    buttons.forEach(b => b.disabled = true);
+
+    if (chosenIdx === s.answer) {
+      buttons[chosenIdx].classList.add("correct");
+      setTimeout(() => {
+        current++;
+        render();
+      }, 500);
+    } else {
+      buttons[chosenIdx].classList.add("incorrect");
+      document.getElementById("msg").textContent = s.wrong;
+      setTimeout(() => {
+        buttons.forEach(b => { b.disabled = false; b.classList.remove("incorrect"); });
+      }, 700);
+    }
+  }
+
+  function win() {
+    const finalMsg = finalMsgTemplate.replace("{name}", playerName);
+
+    const gallerySlots = photos.map((p, i) => `
+        <figure class="polaroid" onclick="openLightbox(${i})">
+          <div class="photo-slot">
+            <img src="${p.src}" alt="${p.caption}"
+                 style="width:100%;height:100%;object-fit:cover;border-radius:2px;"
+                 onerror="this.parentElement.textContent='ไม่พบไฟล์ ${p.src}'; this.parentElement.style.fontSize='9px';">
+          </div>
+          <figcaption>${p.caption}</figcaption>
+        </figure>
+    `).join("");
+
+    app.className = "box win-box";
+    app.innerHTML = `
+      <div class="sparkle-wrap">
+        <div class="heart">💝</div>
+        <span class="sparkle" style="top:-6px; left:-14px; animation-delay:0s;">✨</span>
+        <span class="sparkle" style="top:4px; right:-16px; animation-delay:0.4s;">✨</span>
+        <span class="sparkle" style="bottom:-8px; left:6px; animation-delay:0.8s;">✨</span>
+      </div>
+      <h1 class="win-title">ผ่านทุกด่านแล้ว, ${playerName}! 🎉</h1>
+      <div class="final typewriter" style="margin-top:12px;">${finalMsg}</div>
+
+      <!-- แกลเลอรีรูป: แทนที่เนื้อหาใน .photo-slot ด้วย <img> ของจริง -->
+      <div class="gallery">
+        ${gallerySlots}
+      </div>
+
+      <audio id="bgMusic" loop>
+        <source src="${musicSrc}" type="audio/mpeg">
+      </audio>
+      <div class="controls-row">
+        <button id="musicBtn" title="เปิด/ปิดเพลง">🎵</button>
+        <div class="volume-row">
+          <span>🔉</span>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="${musicDefaultVolume}">
+        </div>
+      </div>
+      <button class="replay-btn" onclick="renderIntro()">เล่นใหม่อีกครั้ง 🔁</button>
+    `;
+
+    // ปุ่มเพลง + คุมระดับเสียง
+    const audio = document.getElementById("bgMusic");
+    audio.volume = musicDefaultVolume;
+    const musicBtn = document.getElementById("musicBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    let playing = false;
+    musicBtn.onclick = () => {
+      if (!playing) {
+        audio.play().catch(() => {});
+        musicBtn.classList.add("spinning");
+        playing = true;
+      } else {
+        audio.pause();
+        musicBtn.classList.remove("spinning");
+        playing = false;
+      }
+    };
+    volumeSlider.addEventListener("input", () => {
+      audio.volume = parseFloat(volumeSlider.value);
+    });
+
+    // เอฟเฟกต์หัวใจร่วง (ต่อเนื่อง)
+    const emojis = ["💖","💕","❤️","💗","✨","🎉"];
+    setInterval(() => {
+      const e = document.createElement("div");
+      e.className = "float";
+      e.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      e.style.left = Math.random()*100 + "vw";
+      e.style.animationDuration = (Math.random()*3+2) + "s";
+      document.body.appendChild(e);
+      setTimeout(() => e.remove(), 5000);
+    }, 300);
+
+    // เอฟเฟกต์คอนเฟตติระเบิดครั้งเดียวตอนชนะ
+    burstConfetti();
+  }
+
+  // ---- Confetti burst (canvas) ----
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  function burstConfetti() {
+    const colors = ["#e94560", "#ff8fab", "#ffd6e8", "#ffffff", "#ffb3c6"];
+    const particles = [];
+    const originX = canvas.width / 2;
+    const originY = canvas.height / 2;
+
+    for (let i = 0; i < 140; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 9 + 3;
+      particles.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 20,
+        life: 100
+      });
+    }
+
+    let frame = 0;
+    function animate() {
+      frame++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      particles.forEach(p => {
+        if (p.life <= 0) return;
+        alive = true;
+        p.vy += 0.18; // gravity
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        p.life -= 1.2;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(p.life / 100, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+      if (alive) {
+        requestAnimationFrame(animate);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    animate();
+  }
+
+  // ---- Lightbox: กดรูปเพื่อดูขนาดใหญ่ ----
+  let lightboxIndex = 0;
+  function openLightbox(i) {
+    lightboxIndex = i;
+    updateLightbox();
+    document.getElementById("lightbox").classList.add("open");
+  }
+  function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("open");
+  }
+  function navLightbox(dir) {
+    lightboxIndex = (lightboxIndex + dir + photos.length) % photos.length;
+    updateLightbox();
+  }
+  function updateLightbox() {
+    const p = photos[lightboxIndex];
+    const img = document.getElementById("lightboxImg");
+    img.src = p.src;
+    img.alt = p.caption;
+    img.onerror = () => { img.alt = "ไม่พบไฟล์ " + p.src; };
+    document.getElementById("lightboxCaption").textContent =
+      `${p.caption} (${lightboxIndex + 1}/${photos.length})`;
+  }
+  document.getElementById("lightbox").addEventListener("click", (e) => {
+    if (e.target.id === "lightbox") closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    const lb = document.getElementById("lightbox");
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") navLightbox(-1);
+    if (e.key === "ArrowRight") navLightbox(1);
+  });
+
+  renderIntro();
+</script>
+</body>
+</html>
